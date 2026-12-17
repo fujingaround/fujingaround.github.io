@@ -174,7 +174,7 @@
   /* --- BACK BUTTON (MINIMALIST GHOST STYLE) --- */
   #back-btn {
     display: none;
-    margin: 15px auto 10px; /* REDUCED BOTTOM MARGIN */
+    margin: 15px auto 10px;
     padding: 10px 20px;
     background: transparent;
     border: none; 
@@ -294,7 +294,7 @@
   #compression-info { font-weight: 300; margin-top: 5px; opacity: 0.6; }
   #copyright-info { font-weight: 300; margin-top: 5px; }
 
-  /* --- GALLERY VIEW --- */
+  /* --- GALLERY VIEW (LOCKED FLEX COLUMNS: TRUE ASPECT RATIO + ZERO COLUMN SWAPPING) --- */
   #gallery-view {
     display: none;
     padding: 20px;
@@ -305,20 +305,27 @@
   }
   
   .grid {
-    column-count: 3;
-    column-gap: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
     width: 100%;
     margin-bottom: 40px;
   }
 
+  .masonry-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
   /* REDUCED MARGINS FOR GALLERY HEADERS */
   .gallery-header {
-      grid-column: 1 / -1; 
       display: flex;
       align-items: center;
-      margin: 30px 0 20px 0; /* Tightened up */
+      margin: 30px 0 20px 0;
       color: var(--text);
-      break-inside: avoid;
       font-family: 'Courier New', Courier, monospace; 
       font-size: 1.2rem;
       font-weight: bold;
@@ -346,14 +353,13 @@
       opacity: 0.4;
   }
 
+  /* Natural aspect ratio cell: never crops vertical or horizontal photos */
   .cell {
-    break-inside: avoid;
-    margin-bottom: 20px;
     position: relative;
-    display: inline-block;
+    display: block;
     width: 100%;
+    min-height: 240px;
     cursor: zoom-in;
-    min-height: 250px; 
     background-color: var(--loading-bg); 
     border-radius: 4px;
     overflow: hidden;
@@ -369,9 +375,9 @@
   }
   @keyframes loading { 100% { transform: translateX(100%); } }
   .cell.loaded::before { display: none; animation: none; }
-  .cell.loaded { background-color: transparent; min-height: auto; }
+  .cell.loaded { background-color: transparent; min-height: 0; }
   
-  /* DEVELOPING EFFECT */
+  /* Lightweight GPU opacity fade, preserves true image proportions */
   .cell img {
     width: 100%;
     height: auto;
@@ -380,10 +386,10 @@
     position: relative;
     z-index: 2;
     opacity: 0; 
-    filter: invert(1) hue-rotate(180deg); 
-    transition: opacity 0.6s ease-in, filter 2s ease-out; 
+    transition: opacity 0.4s ease-out;
+    will-change: opacity;
   }
-  .cell img.fade-in { opacity: 1; filter: invert(0) hue-rotate(0deg); }
+  .cell img.fade-in { opacity: 1; }
 
   /* --- PALETTES VIEW --- */
   #palettes-view {
@@ -392,7 +398,6 @@
       margin: 0 auto;
       width: 100%;
       max-width: 1200px;
-      display: grid;
       justify-content: center;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
       gap: 20px; 
@@ -643,9 +648,7 @@
       background-color: #333;
   }
 
-
   /* --- LIGHTING PHYSICS --- */
-  
   .framed-photo-wrapper {
     position: relative;
     max-width: 70vw; 
@@ -656,7 +659,6 @@
     align-items: center;
   }
   
-  /* 1. The Light Cone */
   body.spotlight-mode::before {
       content: '';
       position: fixed;
@@ -674,7 +676,6 @@
       transition: opacity 0.8s ease;
   }
   
-  /* 2. The Wall Halo */
   body.spotlight-mode::after {
       content: '';
       position: fixed;
@@ -694,7 +695,6 @@
       transition: opacity 0.8s ease;
   }
   
-  /* 3. The Lit Frame */
   body.spotlight-mode .framed-photo {
       box-shadow: 
         0 -2px 6px rgba(255,255,255,1.0), 
@@ -711,7 +711,6 @@
     max-height: 55vh;
     display: block;
     transition: transform 0.3s ease, box-shadow 0.5s ease, filter 0.5s ease;
-    /* KEY FIX: Padding border effect relies on content-box */
     box-sizing: content-box; 
     position: relative;
     z-index: 2;
@@ -746,7 +745,6 @@
     padding-top: 25px;
   }
   
-  /* Common Style for ALL Dropdowns (Filter + Size) */
   .cool-dropdown {
       padding: 12px 15px;
       font-family: inherit;
@@ -757,7 +755,7 @@
       background-color: var(--bg);
       color: var(--text);
       border: 1px solid var(--text);
-      border-radius: 0; /* Sharp edges */
+      border-radius: 0;
       cursor: pointer;
       outline: none;
       text-align: center;
@@ -768,12 +766,10 @@
       color: var(--bg);
   }
   
-  /* Filter specific */
   #print-filter {
-      min-width: 100%; /* Full width for the trip filter */
+      min-width: 100%;
   }
 
-  /* Reference ID Styling - PROMINENT */
   .photo-id-container {
       display: flex;
       flex-direction: column;
@@ -787,22 +783,21 @@
       opacity: 0.6;
   }
   .photo-id { 
-      font-size: 1.2rem; /* Larger */
+      font-size: 1.2rem;
       font-weight: 800;
       font-family: monospace; 
       letter-spacing: 0.05em; 
       padding: 8px 15px;
-      border: 2px dashed var(--text); /* Ticket stub look */
+      border: 2px dashed var(--text);
       background: rgba(128,128,128, 0.05);
-      user-select: all; /* Easy copy */
+      user-select: all;
       cursor: pointer;
   }
 
-  /* Container for Dropdown and Button in one row */
   .buy-row {
       display: flex;
       flex-direction: row;
-      align-items: stretch; /* Makes them same height */
+      align-items: stretch;
       justify-content: center;
       gap: 15px;
       width: 100%;
@@ -812,7 +807,6 @@
     min-width: 140px;
   }
   
-  /* --- MONOCHROME COOL BUY BUTTON --- */
   .buy-btn {
     display: flex;
     align-items: center;
@@ -880,7 +874,6 @@
       pointer-events: auto; 
   }
   
-  /* LIGHTBOX NAV CONTROLS */
   .lightbox-nav-btn {
       position: fixed;
       top: 50%;
@@ -899,7 +892,6 @@
   .lightbox-prev { left: 20px; }
   .lightbox-next { right: 20px; }
 
-  /* LIGHTBOX CLOSE BUTTON */
   .lightbox-close-btn {
       position: fixed;
       top: 20px;
@@ -915,7 +907,6 @@
   }
   .lightbox-close-btn:hover { color: #fff; }
 
-  /* GLASS SHIELD */
   .glass-shield {
       position: absolute;
       top: 0; left: 0; width: 100%; height: 100%;
@@ -924,7 +915,6 @@
       cursor: default; 
   }
 
-  /* CSS WATERMARK */
   .watermark { 
       position: absolute; 
       inset: 0; 
@@ -973,10 +963,8 @@
       display: block;
   }
 
-
   /* --- MOBILE --- */
   @media (max-width: 900px) {
-      .grid { column-count: 2; }
       #menu-view { grid-template-columns: 1fr; }
       #palettes-view { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
       
@@ -991,26 +979,23 @@
       
       #prints-view { padding-top: 80px; }
 
-      /* FIXED HEADER ON MOBILE: Flex is default, we only tweak font */
       h1 { font-size: 2.5rem; margin-top: 0; }
       
       .title-wrapper {
         display: flex; 
-        flex-direction: row; /* Force side-by-side */
+        flex-direction: row;
         align-items: center;
         justify-content: center;
         gap: 15px; 
         margin-bottom: 10px; 
       }
       
-      /* Ensure logo is not absolutely positioned on mobile */
       .insta-link {
         position: relative; 
         top: auto; left: auto; transform: none;
         margin: 0; 
       }
       
-      /* Updated header mobile text */
       .gallery-header { font-size: 1.2rem; margin: 40px 0 20px 0; }
       .gallery-header span { font-size: 1.2rem; margin-right: 15px; }
       
@@ -1020,14 +1005,11 @@
   }
   @media (max-width: 600px) {
     h1 { font-size: 2rem; }
-    .grid { column-count: 1; }
     
-    /* NUCLEAR FIX: Override mobile specific settings */
     #menu-view { padding: 20px 20px 0 20px !important; }
     
     .menu-item h3 { font-size: 2.5rem; }
 
-    /* NUCLEAR FIX: Force footer up on mobile too */
     #footer-container { 
         padding: 0 40px 40px 40px !important;
         margin-top: 0 !important;
@@ -1047,7 +1029,7 @@
     .light-switch-container { top: 10px; left: 10px; right: auto; transform: scale(0.7); }
     
     .buy-row {
-        flex-direction: column; /* Stack button below size on mobile */
+        flex-direction: column;
     }
     
     #print-filter { width: 100%; }
@@ -1134,7 +1116,7 @@
       <div class="vertical-center-column">
           <div class="nav-arrow nav-arrow-vert" onclick="changeFrame(1)">▲</div>
           <div class="framed-photo-wrapper">
-            <img id="visualizer-img" class="framed-photo frame-matte" src="" alt="Print Preview">
+            <img id="visualizer-img" class="framed-photo frame-matte" src="" alt="Print Preview" decoding="async">
           </div>
           <div class="nav-arrow nav-arrow-vert" onclick="changeFrame(-1)">▼</div>
       </div>
@@ -1149,7 +1131,7 @@
       
       <select id="print-filter" class="cool-dropdown" onchange="filterPrints()">
           <option value="all">All Photos</option>
-          </select>
+      </select>
       
       <div class="photo-id-container">
           <span class="photo-id-label">Reference ID (Copy for Checkout)</span>
@@ -1174,7 +1156,7 @@
     <button class="lightbox-close-btn" onclick="closeLightbox(event)">✕</button>
     <button class="lightbox-nav-btn lightbox-prev" onclick="navigateLightbox(-1, event)">❮</button>
     <div class="lightbox-content">
-      <img id="lightbox-img" src="">
+      <img id="lightbox-img" src="" decoding="async">
       <div class="watermark"><span>fujingaround</span></div>
       <div class="glass-shield"></div>
     </div>
@@ -1295,10 +1277,7 @@ try {
   },
 ];
 
-    // Master list of all images (used for "All" filter)
     const allImages = trips.flatMap(t => t.images).filter(item => !item.startsWith("HEADER:"));
-    
-    // Active list currently being viewed (filtered or full)
     let activeVisualizerImages = [...allImages];
 
     const frames = [
@@ -1327,14 +1306,30 @@ try {
     const printFilterSelect = document.getElementById("print-filter");
 
     let currentLightboxIndex = 0;
-    let currentGalleryImages = []; 
+    let currentGalleryImages = [];
+    let activeTripIndex = null;
+    let activeColCount = getColumnCount();
 
     document.addEventListener('keydown', handleKeyInput);
+
+    function getColumnCount() {
+        if (window.innerWidth <= 600) return 1;
+        if (window.innerWidth <= 900) return 2;
+        return 3;
+    }
+
+    // Re-layout locked columns only when crossing a breakpoint (3 <-> 2 <-> 1)
+    window.addEventListener('resize', () => {
+        const newCount = getColumnCount();
+        if (newCount !== activeColCount && activeTripIndex !== null && galleryView.style.display === "block") {
+            activeColCount = newCount;
+            openTrip(activeTripIndex, false);
+        }
+    });
 
     function initMenu() {
       const printsBtn = document.querySelector('.menu-item.action-btn'); 
       
-      // Populate Filter Options
       trips.forEach((trip) => {
           const opt = document.createElement("option");
           opt.value = trip.title;
@@ -1355,34 +1350,39 @@ try {
       });
     }
 
-    function openTrip(index) {
+    function openTrip(index, scrollToTop = true) {
+      activeTripIndex = index;
+      activeColCount = getColumnCount();
       const trip = trips[index];
       galleryView.innerHTML = "";
       
-      // Navigation array (remove headers)
       currentGalleryImages = trip.images.filter(src => !src.startsWith("HEADER:"));
       
-      const createGrid = () => {
+      const createMasonrySection = () => {
           const g = document.createElement("div");
           g.className = "grid";
-          return g;
+          const cols = [];
+          for (let i = 0; i < activeColCount; i++) {
+              const col = document.createElement("div");
+              col.className = "masonry-col";
+              g.appendChild(col);
+              cols.push(col);
+          }
+          return { container: g, cols: cols, count: 0 };
       };
 
-      let currentGrid = createGrid();
-      let hasPhotos = false; 
+      let currentSection = createMasonrySection();
 
       trip.images.forEach(src => {
         if (src.startsWith("HEADER:")) {
-            if (hasPhotos) {
-                galleryView.appendChild(currentGrid);
-                currentGrid = createGrid();
-                hasPhotos = false;
+            if (currentSection.count > 0) {
+                galleryView.appendChild(currentSection.container);
+                currentSection = createMasonrySection();
             }
             const headerTxt = src.split(":")[1];
             const headerEl = document.createElement("h2");
             headerEl.className = "gallery-header";
             
-            // TECHNICAL HEADER
             const span = document.createElement("span");
             span.innerText = headerTxt;
             headerEl.appendChild(span);
@@ -1396,6 +1396,8 @@ try {
         
         const img = document.createElement("img");
         img.loading = "lazy";
+        img.decoding = "async";
+        img.alt = src;
         
         const tryLoad = (path) => { img.src = path; };
         
@@ -1404,34 +1406,41 @@ try {
                  tryLoad("thumbnails/" + src.replace(/\.[^/.]+$/, ".jpg"));
             }
         };
-        
-        img.onload = () => {
+
+        const finishLoad = () => {
+            if (img.naturalWidth && img.naturalHeight) {
+                cell.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+            }
             img.classList.add('fade-in');
             cell.classList.add('loaded');
         };
         
+        img.onload = finishLoad;
+        
         tryLoad("thumbnails/" + src);
         
-        if (img.complete) {
-            img.classList.add('fade-in');
-            cell.classList.add('loaded');
+        if (img.complete && img.naturalWidth > 0) {
+            finishLoad();
         }
 
         cell.onclick = () => openLightbox(src);
         
         cell.appendChild(img);
-        currentGrid.appendChild(cell); 
-        hasPhotos = true;
+
+        // Lock photo into its column (round-robin) so it never jumps columns
+        const targetCol = currentSection.cols[currentSection.count % activeColCount];
+        targetCol.appendChild(cell);
+        currentSection.count++;
       });
 
-      if (hasPhotos) {
-          galleryView.appendChild(currentGrid);
+      if (currentSection.count > 0) {
+          galleryView.appendChild(currentSection.container);
       }
 
       menuView.style.display = "none";
       galleryView.style.display = "block";
       backBtn.style.display = "block"; 
-      window.scrollTo(0, 0);
+      if (scrollToTop) window.scrollTo(0, 0);
     }
 
     // ================================
@@ -1494,7 +1503,6 @@ try {
 
             const tryLoad = (path) => { img.src = path; };
 
-            // 4-SECOND TIMEOUT KILL SWITCH (User Request)
             const timeout = setTimeout(() => {
                 resolve(null); 
             }, 4000);
@@ -1523,7 +1531,7 @@ try {
         });
     }
 
-    function createStripData(colors, originalSrc, array) {
+    function createStripData(colors, originalSrc) {
         if(!colors) return null;
 
         const strip = document.createElement('div');
@@ -1542,7 +1550,6 @@ try {
             
             swatch.onclick = (e) => {
                 e.stopPropagation();
-                // DISABLE NAV: Pass false
                 openLightbox(originalSrc, false); 
             };
             strip.appendChild(swatch);
@@ -1597,18 +1604,13 @@ try {
                 const key = `${rQ},${gQ},${bQ}`;
                 const hex = rgbToHex(rQ, gQ, bQ);
 
-                // 1. NEON BAN
                 if (bannedHex.includes(hex)) continue;
 
                 const { h, s, l } = rgbToHsl(r, g, b);
                 
-                // 2. IGNORE EXTREMES
                 if (l < 0.05 || l > 0.95) continue;
                 
-                // 3. REVERTED SCORE LOGIC + SHADOW HANDICAP
                 let weight = 1 + (s * 5); 
-                
-                // SHADOW HANDICAP: If very dark, reduce weight
                 if (l < 0.2) weight *= 0.5;
 
                 if (!colorCounts[key]) {
@@ -1691,7 +1693,7 @@ function updateBuyLink() {
         btn.href = selector.value;
     }
 }
-window.updateBuyLink = updateBuyLink; // Make global
+window.updateBuyLink = updateBuyLink;
 
 // ================================
 // PRINTS LOGIC
@@ -1716,25 +1718,21 @@ function openPrints() {
   document.addEventListener('keydown', handleKeyInput);
 }
 
-// NEW FILTER FUNCTION
 function filterPrints() {
     const selected = document.getElementById("print-filter").value;
-    currentImgIndex = 0; // Reset index to start
+    currentImgIndex = 0;
     
     if (selected === "all") {
         activeVisualizerImages = [...allImages];
     } else {
-        // Find the trip
         const trip = trips.find(t => t.title === selected);
         if (trip) {
-            // Get just the images from that trip (no headers)
             activeVisualizerImages = trip.images.filter(src => !src.startsWith("HEADER:"));
         }
     }
     updateVisualizer();
 }
 
-// Copy to clipboard helper
 function copyIdToClipboard() {
     const text = photoIdDisplay.innerText;
     navigator.clipboard.writeText(text).then(() => {
@@ -1750,6 +1748,7 @@ function copyIdToClipboard() {
 window.copyIdToClipboard = copyIdToClipboard;
 
 function showMenu() {
+  activeTripIndex = null;
   galleryView.style.display = "none";
   printsView.style.display = "none";
   palettesView.style.display = "none";
@@ -1780,7 +1779,6 @@ function handleKeyInput(e) {
 
 function changeImage(direction) {
   currentImgIndex += direction;
-  // Use activeVisualizerImages instead of allImages
   if (currentImgIndex >= activeVisualizerImages.length) currentImgIndex = 0;
   if (currentImgIndex < 0) currentImgIndex = activeVisualizerImages.length - 1;
   updateVisualizer();
@@ -1794,7 +1792,6 @@ function changeFrame(direction) {
 }
 
 function updateVisualizer() {
-  // Use activeVisualizerImages
   const currentSrc = activeVisualizerImages[currentImgIndex];
   
   const tryLoadVis = (path) => { visualizerImg.src = path; };
@@ -1811,7 +1808,7 @@ function updateVisualizer() {
 }
 
 // ================================
-// LIGHTBOX LOGIC
+// LIGHTBOX LOGIC (TWO-TIER READY)
 // ================================
 function openLightbox(src, enableNav = true) {
   const foundIndex = currentGalleryImages.indexOf(src);
@@ -1827,16 +1824,17 @@ function openLightbox(src, enableNav = true) {
 }
 
 function loadLightboxImage(src) {
+    const filename = src.split('/').pop();
     const tryLoadBox = (path) => { lightboxImg.src = path; };
+
     lightboxImg.onerror = function() {
-      if (this.src.endsWith(src.split('/').pop())) {
-           const filename = src.split('/').pop();
-           const newFilename = filename.replace(/\.[^/.]+$/, ".jpg");
-           tryLoadBox("thumbnails/" + newFilename);
+      if (this.src.includes("full/")) {
+          tryLoadBox("thumbnails/" + filename);
+      } else if (this.src.endsWith(filename)) {
+          tryLoadBox("thumbnails/" + filename.replace(/\.[^/.]+$/, ".jpg"));
       }
     };
-    if (!src.includes('/')) src = "thumbnails/" + src;
-    tryLoadBox(src);
+    tryLoadBox("full/" + filename);
 }
 
 function navigateLightbox(direction, e) {
@@ -1854,7 +1852,7 @@ function navigateLightbox(direction, e) {
 let touchStartX = 0;
 let touchEndX = 0;
 
-lightbox.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+lightbox.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
 lightbox.addEventListener('touchend', e => {
     touchEndX = e.changedTouches[0].screenX;
     const navBtns = document.querySelector('.lightbox-nav-btn');
@@ -1862,7 +1860,7 @@ lightbox.addEventListener('touchend', e => {
     
     if (touchEndX < touchStartX - 50) navigateLightbox(1);
     if (touchEndX > touchStartX + 50) navigateLightbox(-1);
-});
+}, { passive: true });
 
 function closeLightbox(event) {
   if (!event || event.target === lightbox || event.target.classList.contains('lightbox-content') || event.target.classList.contains('lightbox-close-btn')) {
@@ -1904,7 +1902,6 @@ window.addEventListener('keydown', function(e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); }
 });
 
-// Closing bracket for try-catch block
 } catch (error) {
     console.error("Critical error in gallery initialization:", error);
 }
