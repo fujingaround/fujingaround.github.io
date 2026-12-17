@@ -294,7 +294,7 @@
   #compression-info { font-weight: 300; margin-top: 5px; opacity: 0.6; }
   #copyright-info { font-weight: 300; margin-top: 5px; }
 
-  /* --- GALLERY VIEW (LOCKED FLEX COLUMNS: TRUE ASPECT RATIO + ZERO COLUMN SWAPPING) --- */
+  /* --- GALLERY VIEW (AUTOMATIC SHORTEST-COLUMN MASONRY) --- */
   #gallery-view {
     display: none;
     padding: 20px;
@@ -320,7 +320,6 @@
     gap: 20px;
   }
 
-  /* REDUCED MARGINS FOR GALLERY HEADERS */
   .gallery-header {
       display: flex;
       align-items: center;
@@ -353,7 +352,6 @@
       opacity: 0.4;
   }
 
-  /* Natural aspect ratio cell: never crops vertical or horizontal photos */
   .cell {
     position: relative;
     display: block;
@@ -377,7 +375,6 @@
   .cell.loaded::before { display: none; animation: none; }
   .cell.loaded { background-color: transparent; min-height: 0; }
   
-  /* Lightweight GPU opacity fade, preserves true image proportions */
   .cell img {
     width: 100%;
     height: auto;
@@ -1318,7 +1315,7 @@ try {
         return 3;
     }
 
-    // Re-layout locked columns only when crossing a breakpoint (3 <-> 2 <-> 1)
+    // Re-layout columns only when crossing a breakpoint (3 <-> 2 <-> 1)
     window.addEventListener('resize', () => {
         const newCount = getColumnCount();
         if (newCount !== activeColCount && activeTripIndex !== null && galleryView.style.display === "block") {
@@ -1362,20 +1359,22 @@ try {
           const g = document.createElement("div");
           g.className = "grid";
           const cols = [];
+          const heights = [];
           for (let i = 0; i < activeColCount; i++) {
               const col = document.createElement("div");
               col.className = "masonry-col";
               g.appendChild(col);
               cols.push(col);
+              heights.push(0);
           }
-          return { container: g, cols: cols, count: 0 };
+          return { container: g, cols, heights, hasItems: false };
       };
 
       let currentSection = createMasonrySection();
 
       trip.images.forEach(src => {
         if (src.startsWith("HEADER:")) {
-            if (currentSection.count > 0) {
+            if (currentSection.hasItems) {
                 galleryView.appendChild(currentSection.container);
                 currentSection = createMasonrySection();
             }
@@ -1391,49 +1390,59 @@ try {
             return; 
         }
 
+        const section = currentSection;
+        section.hasItems = true;
+
         const cell = document.createElement("div");
         cell.className = "cell";
         
         const img = document.createElement("img");
-        img.loading = "lazy";
         img.decoding = "async";
         img.alt = src;
-        
-        const tryLoad = (path) => { img.src = path; };
-        
+
+        let placed = false;
+        const placeInShortestColumn = () => {
+            if (placed) return;
+            placed = true;
+
+            const ratio = (img.naturalWidth && img.naturalHeight)
+                ? (img.naturalWidth / img.naturalHeight)
+                : 1.5;
+
+            cell.style.aspectRatio = `${ratio}`;
+            cell.style.minHeight = "0";
+            cell.classList.add('loaded');
+
+            let shortestIdx = 0;
+            for (let i = 1; i < activeColCount; i++) {
+                if (section.heights[i] < section.heights[shortestIdx]) {
+                    shortestIdx = i;
+                }
+            }
+
+            section.cols[shortestIdx].appendChild(cell);
+            section.heights[shortestIdx] += (1 / ratio) + 0.05;
+
+            requestAnimationFrame(() => img.classList.add('fade-in'));
+        };
+
         img.onerror = function() {
             if (this.src.endsWith(src)) {
-                 tryLoad("thumbnails/" + src.replace(/\.[^/.]+$/, ".jpg"));
+                img.src = "thumbnails/" + src.replace(/\.[^/.]+$/, ".jpg");
             }
         };
 
-        const finishLoad = () => {
-            if (img.naturalWidth && img.naturalHeight) {
-                cell.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-            }
-            img.classList.add('fade-in');
-            cell.classList.add('loaded');
-        };
-        
-        img.onload = finishLoad;
-        
-        tryLoad("thumbnails/" + src);
-        
-        if (img.complete && img.naturalWidth > 0) {
-            finishLoad();
-        }
-
+        img.onload = placeInShortestColumn;
         cell.onclick = () => openLightbox(src);
-        
         cell.appendChild(img);
 
-        // Lock photo into its column (round-robin) so it never jumps columns
-        const targetCol = currentSection.cols[currentSection.count % activeColCount];
-        targetCol.appendChild(cell);
-        currentSection.count++;
+        img.src = "thumbnails/" + src;
+        if (img.complete && img.naturalWidth > 0) {
+            placeInShortestColumn();
+        }
       });
 
-      if (currentSection.count > 0) {
+      if (currentSection.hasItems) {
           galleryView.appendChild(currentSection.container);
       }
 
